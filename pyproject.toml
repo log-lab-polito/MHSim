@@ -10,9 +10,40 @@ requires-python = ">=3.10"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Daniel Piassi" }]
+maintainers = [{ name = "Daniel Piassi" }]
+keywords = [
+    "discrete-event simulation",
+    "simpy",
+    "material handling",
+    "warehouse",
+    "logistics",
+    "forklift",
+    "conveyor",
+    "anylogic",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Manufacturing",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
 dependencies = [
     "simpy>=4.1.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/log-lab-polito/MHSim"
+Source = "https://github.com/log-lab-polito/MHSim"
+Issues = "https://github.com/log-lab-polito/MHSim/issues"
+Changelog = "https://github.com/log-lab-polito/MHSim/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Downstream animation/plot scripts; the mhsim library itself does not import these.
@@ -30,6 +61,8 @@ dev = [
     "interrogate>=1.7",
     "griffe>=1.0",
     "pytest>=8",
+    "build>=1.2",
+    "twine>=6.1",
 ]
 
 [tool.setuptools]

@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # experiments.py uses ProcessPoolExecutor, which runs under the
+          # `spawn` start method on macOS and Windows.
+          - os: macos-latest
+            python: "3.12"
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[docs,dev]"
+      - name: Docstring style
+        run: ruff check mhsim/ --select D
+      - name: Docstring coverage
+        run: interrogate -v mhsim/
+      - name: Tests and doctests
+        run: python -m pytest
+      - name: Documentation site
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: mkdocs build --clean --strict
+
+  package:
+    name: build and smoke-test the wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Install the wheel in a clean venv and run the README example
+        # Runs from outside the checkout so the installed package is tested,
+        # not the source tree.
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install dist/*.whl
+          sed -n '/^```python$/,/^```$/p' README.md | sed '1d;$d' > "$RUNNER_TEMP/example.py"
+          cd "$RUNNER_TEMP"
+          venv/bin/python -c "import mhsim; print(mhsim.__version__)"
+          venv/bin/python example.py
