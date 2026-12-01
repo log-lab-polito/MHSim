@@ -26,6 +26,11 @@ jobs:
             python: "3.12"
     steps:
       - uses: actions/checkout@v4
+      # The Model 1 benchmark-geometry test reads this AnyLogic log, which is
+      # stored in Git LFS; checkout leaves only the pointer. Fetch this one
+      # file rather than every LFS object (the Model 6 traces are ~80 MB).
+      - name: Fetch the AnyLogic log used by the tests
+        run: git lfs pull --include="anylogic/Model 1/log_file.txt"
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
